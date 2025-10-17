@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Recherche - CSS Classes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .search-box {
+            margin-bottom: 2rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            background: #3b82f6;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Classe CSS pour cacher les lignes */
+        .search-hidden {
+            display: none !important;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #1976d2;
+        }
+
+        .test-result {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f1f8e9;
+            border-left: 4px solid #8bc34a;
+            border-radius: 4px;
+        }
+
+        .test-result.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        code {
+            background: #263238;
+            color: #aed581;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Recherche - Classes CSS</h1>
+        <p style="color: #64748b; margin-bottom: 2rem;">
+            Ce test vérifie que les classes CSS <code>.search-hidden</code> fonctionnent correctement avec JavaScript.
+        </p>
+
+        <div style="margin-bottom: 2rem;">
+            <button class="btn" onclick="runTest()">▶️ Lancer le Test</button>
+            <button class="btn btn-secondary" onclick="resetTest()">🔄 Réinitialiser</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" 
+                   id="searchInput" 
+                   placeholder="🔍 Tapez pour rechercher (ex: 'alice', 'bob', 'paris')..."
+                   oninput="filterTable()">
+        </div>
+
+        <div class="status" id="status">
+            ℹ️ En attente de recherche...
+        </div>
+
+        <table id="testTable">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Ville</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-name="Alice Martin">
+                    <td>Alice Martin</td>
+                    <td>alice.martin@example.com</td>
+                    <td>Paris</td>
+                    <td>Actif</td>
+                </tr>
+                <tr data-name="Bob Durant">
+                    <td>Bob Durant</td>
+                    <td>bob.durant@example.com</td>
+                    <td>Lyon</td>
+                    <td>Actif</td>
+                </tr>
+                <tr data-name="Charlie Dupont">
+                    <td>Charlie Dupont</td>
+                    <td>charlie.dupont@example.com</td>
+                    <td>Paris</td>
+                    <td>Inactif</td>
+                </tr>
+                <tr data-name="Diana Prince">
+                    <td>Diana Prince</td>
+                    <td>diana.prince@example.com</td>
+                    <td>Marseille</td>
+                    <td>Actif</td>
+                </tr>
+                <tr data-name="Eve Adams">
+                    <td>Eve Adams</td>
+                    <td>eve.adams@example.com</td>
+                    <td>Paris</td>
+                    <td>Actif</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div id="testResult" style="margin-top: 2rem;"></div>
+    </div>
+
+    <script>
+        // Fonction de recherche utilisant les classes CSS
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase().trim();
+            const table = document.getElementById('testTable');
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                let rowText = '';
+                
+                // Concatener le texte de toutes les cellules
+                cells.forEach(cell => {
+                    rowText += (cell.textContent || '').toLowerCase() + ' ';
+                });
+
+                if (rowText.includes(filter) || filter === '') {
+                    // UTILISER LES CLASSES CSS au lieu de style.display
+                    row.classList.remove('search-hidden');
+                    row.style.removeProperty('display'); // Supprimer tout style inline
+                    visibleCount++;
+                } else {
+                    row.classList.add('search-hidden');
+                }
+            });
+
+            // Afficher le statut
+            const status = document.getElementById('status');
+            if (filter === '') {
+                status.innerHTML = `ℹ️ Toutes les lignes sont visibles (${rows.length} total)`;
+                status.style.background = '#e3f2fd';
+                status.style.borderLeftColor = '#2196f3';
+            } else {
+                status.innerHTML = `🔍 Recherche: "<strong>${input.value}</strong>" - ${visibleCount} résultat(s) trouvé(s)`;
+                status.style.background = visibleCount > 0 ? '#f1f8e9' : '#ffebee';
+                status.style.borderLeftColor = visibleCount > 0 ? '#8bc34a' : '#f44336';
+            }
+
+            console.log(`🔍 Recherche: "${input.value}" - ${visibleCount} résultat(s)`);
+        }
+
+        // Test automatique
+        function runTest() {
+            const testResult = document.getElementById('testResult');
+            let html = '<div class="test-result"><h3>📊 Résultats du Test</h3>';
+            
+            const tests = [
+                { query: 'alice', expected: 1, description: 'Recherche "alice"' },
+                { query: 'paris', expected: 3, description: 'Recherche "paris"' },
+                { query: 'bob', expected: 1, description: 'Recherche "bob"' },
+                { query: 'xyz123', expected: 0, description: 'Recherche inexistante' },
+                { query: '', expected: 5, description: 'Recherche vide (tous)' }
+            ];
+
+            let allPassed = true;
+
+            tests.forEach((test, index) => {
+                setTimeout(() => {
+                    document.getElementById('searchInput').value = test.query;
+                    filterTable();
+
+                    const table = document.getElementById('testTable');
+                    const visibleRows = table.querySelectorAll('tbody tr:not(.search-hidden)');
+                    const passed = visibleRows.length === test.expected;
+                    allPassed = allPassed && passed;
+
+                    const icon = passed ? '✅' : '❌';
+                    const color = passed ? '#4caf50' : '#f44336';
+                    
+                    html += `<div style="margin: 0.5rem 0; padding: 0.5rem; background: ${passed ? '#f1f8e9' : '#ffebee'}; border-left: 3px solid ${color}; border-radius: 4px;">
+                        ${icon} <strong>Test ${index + 1}:</strong> ${test.description}<br>
+                        <span style="margin-left: 1.5rem; color: #666;">Attendu: ${test.expected}, Obtenu: ${visibleRows.length}</span>
+                    </div>`;
+
+                    if (index === tests.length - 1) {
+                        html += `<div style="margin-top: 1rem; padding: 1rem; background: ${allPassed ? '#f1f8e9' : '#ffebee'}; border: 2px solid ${allPassed ? '#8bc34a' : '#f44336'}; border-radius: 8px; font-weight: bold; text-align: center;">
+                            ${allPassed ? '🎉 TOUS LES TESTS RÉUSSIS !' : '⚠️ CERTAINS TESTS ONT ÉCHOUÉ'}
+                        </div></div>`;
+                        testResult.innerHTML = html;
+                        
+                        // Réinitialiser après les tests
+                        setTimeout(() => {
+                            document.getElementById('searchInput').value = '';
+                            filterTable();
+                        }, 2000);
+                    } else {
+                        testResult.innerHTML = html + '</div>';
+                    }
+                }, index * 500);
+            });
+        }
+
+        // Réinitialiser le test
+        function resetTest() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('testResult').innerHTML = '';
+            filterTable();
+        }
+
+        // Initialiser au chargement
+        window.addEventListener('load', () => {
+            console.log('🚀 Test de recherche CSS chargé');
+            console.log('✓ Classes CSS .search-hidden disponibles');
+            console.log('✓ JavaScript moderne (querySelector, classList, forEach)');
+            console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+            console.log('💡 Tapez dans la recherche ou cliquez sur "Lancer le Test"');
+        });
+    </script>
+</body>
+</html>

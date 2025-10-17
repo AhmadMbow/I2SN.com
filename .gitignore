@@ -1,0 +1,39 @@
+# Configuration sensible
+config.php
+config(1).php
+
+# Logs
+error_log
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.swp
+*~
+
+# Fichiers de sauvegarde
+*_old.*
+*_backup.*
+*.old
+*.backup
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Dépendances (si vous utilisez Composer)
+/vendor/
+
+# Uploads (si vous avez un dossier d'upload)
+/uploads/*
+!/uploads/.gitkeep
+
+# Cache
+/cache/
+/tmp/

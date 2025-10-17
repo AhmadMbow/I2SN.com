@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Formulaire de Contact</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            font-family: monospace;
+            display: none;
+        }
+        .debug-info.show {
+            display: block;
+        }
+        .required {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Formulaire de Contact</h1>
+        <p class="subtitle">Testez l'envoi d'emails vers papaahmadmbow@gmail.com</p>
+        
+        <div id="message" class="message"></div>
+        
+        <form id="testForm">
+            <div class="form-group">
+                <label for="name">Nom complet <span class="required">*</span></label>
+                <input type="text" id="name" name="name" required value="Test User">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required value="test@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Téléphone</label>
+                <input type="tel" id="phone" name="phone" value="77 123 45 67">
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Sujet <span class="required">*</span></label>
+                <input type="text" id="subject" name="subject" required value="Test depuis le formulaire">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message <span class="required">*</span></label>
+                <textarea id="message" name="message" required>Ceci est un message de test pour vérifier que le système d'envoi d'emails fonctionne correctement.</textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                📨 Envoyer le Message de Test
+            </button>
+        </form>
+
+        <div id="debugInfo" class="debug-info"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('testForm');
+        const messageDiv = document.getElementById('message');
+        const debugDiv = document.getElementById('debugInfo');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Désactiver le bouton
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Envoi en cours...';
+            
+            // Masquer les messages précédents
+            messageDiv.className = 'message';
+            messageDiv.style.display = 'none';
+            debugDiv.classList.remove('show');
+
+            try {
+                const formData = new FormData(form);
+                
+                const response = await fetch('send_mail_backup.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.innerHTML = `
+                        <strong>✅ Succès!</strong><br>
+                        ${data.success}
+                    `;
+                    
+                    // Afficher les infos de debug
+                    if (data.debug) {
+                        debugDiv.innerHTML = `
+                            <strong>📊 Informations de debug:</strong><br>
+                            Destinataire: ${data.debug.to}<br>
+                            Sujet: ${data.debug.subject}<br>
+                            Expéditeur: ${data.debug.from}
+                        `;
+                        debugDiv.classList.add('show');
+                    }
+                    
+                    // Réinitialiser le formulaire après 2 secondes
+                    setTimeout(() => {
+                        form.reset();
+                    }, 2000);
+                } else if (data.error) {
+                    messageDiv.className = 'message error';
+                    messageDiv.innerHTML = `
+                        <strong>❌ Erreur!</strong><br>
+                        ${data.error}
+                    `;
+                    
+                    if (data.debug) {
+                        debugDiv.innerHTML = `
+                            <strong>📊 Informations de debug:</strong><br>
+                            ${JSON.stringify(data.debug, null, 2)}
+                        `;
+                        debugDiv.classList.add('show');
+                    }
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.innerHTML = `
+                    <strong>❌ Erreur réseau!</strong><br>
+                    ${error.message}
+                `;
+                console.error('Error:', error);
+            } finally {
+                // Réactiver le bouton
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '📨 Envoyer le Message de Test';
+                messageDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

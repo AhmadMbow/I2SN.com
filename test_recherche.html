@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Recherche - Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #667eea;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .result-count {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            color: #0d47a1;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .info {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test de la Fonction de Recherche</h1>
+        
+        <div class="test-section">
+            <h2>Instructions</h2>
+            <ol>
+                <li>Tapez dans le champ de recherche ci-dessous</li>
+                <li>Observez les résultats en temps réel</li>
+                <li>Vérifiez les messages dans la console (F12)</li>
+                <li>Le compteur de résultats se met à jour automatiquement</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h2>Champ de Recherche</h2>
+            <input type="text" id="searchTest" placeholder="🔍 Tapez ici pour rechercher...">
+            <div class="result-count" id="resultCount">
+                Nombre de résultats : <span id="count">4</span> / 4
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Tableau de Test</h2>
+            <table id="testTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Filière</th>
+                        <th>Niveau</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Amadou Ba</td>
+                        <td>amadou.ba@i2sn.edu</td>
+                        <td>Informatique</td>
+                        <td>L3</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Mariam Diallo</td>
+                        <td>mariam.diallo@i2sn.edu</td>
+                        <td>Data Science</td>
+                        <td>L2</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Ousmane Sow</td>
+                        <td>ousmane.sow@i2sn.edu</td>
+                        <td>Informatique</td>
+                        <td>L1</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Fatou Ndiaye</td>
+                        <td>fatou.ndiaye@i2sn.edu</td>
+                        <td>MPCI</td>
+                        <td>L3</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="test-section">
+            <h2>État de la Recherche</h2>
+            <div id="status"></div>
+        </div>
+
+        <div class="info">
+            <strong>💡 Astuce :</strong> Ouvrez la console du navigateur (F12) pour voir les messages de debug détaillés.
+        </div>
+    </div>
+
+    <script>
+        // Fonction de recherche améliorée (même que dans secretary_dashboard.php)
+        function filterTableTest(inputId, tableId) {
+            const input = document.getElementById(inputId);
+            if (!input) {
+                console.error('❌ Input element not found:', inputId);
+                updateStatus('error', 'Élément de recherche non trouvé');
+                return;
+            }
+            
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById(tableId);
+            if (!table) {
+                console.error('❌ Table element not found:', tableId);
+                updateStatus('error', 'Tableau non trouvé');
+                return;
+            }
+            
+            const tbody = table.getElementsByTagName('tbody')[0];
+            if (!tbody) {
+                console.error('❌ Table body not found');
+                updateStatus('error', 'Corps du tableau non trouvé');
+                return;
+            }
+            
+            const tr = tbody.getElementsByTagName('tr');
+            let visibleCount = 0;
+
+            for (let i = 0; i < tr.length; i++) {
+                const colspan = tr[i].querySelector('td[colspan]');
+                if (colspan) {
+                    continue;
+                }
+                
+                let td = tr[i].getElementsByTagName('td');
+                let found = false;
+                
+                // Parcourir les cellules sauf la dernière (actions)
+                const cellCount = Math.max(0, td.length - 1);
+                for (let j = 0; j < cellCount; j++) {
+                    if (td[j]) {
+                        let txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                
+                if (found) {
+                    tr[i].style.display = '';
+                    visibleCount++;
+                } else {
+                    tr[i].style.display = 'none';
+                }
+            }
+            
+            // Mettre à jour l'affichage
+            document.getElementById('count').textContent = visibleCount;
+            
+            const statusMsg = filter ? 
+                `Recherche de "${input.value}" : ${visibleCount} résultat(s) trouvé(s)` :
+                `Aucun filtre : ${visibleCount} résultat(s) visible(s)`;
+            
+            console.log('🔍 ' + statusMsg);
+            updateStatus('success', statusMsg);
+        }
+
+        function updateStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = type;
+            status.textContent = type === 'success' ? '✅ ' + message : '❌ ' + message;
+        }
+
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchTest');
+            
+            if (searchInput) {
+                // Événement sur chaque frappe
+                searchInput.addEventListener('input', function() {
+                    filterTableTest('searchTest', 'testTable');
+                });
+                
+                // Événement sur keyup (double sécurité)
+                searchInput.addEventListener('keyup', function() {
+                    filterTableTest('searchTest', 'testTable');
+                });
+                
+                console.log('✅ Initialisation réussie !');
+                console.log('✅ Champ de recherche prêt');
+                console.log('✅ Tableau prêt');
+                updateStatus('success', 'Système de recherche initialisé avec succès');
+            } else {
+                console.error('❌ Champ de recherche non trouvé');
+                updateStatus('error', 'Erreur d\'initialisation');
+            }
+        });
+
+        // Test automatique au chargement
+        window.addEventListener('load', function() {
+            console.log('='.repeat(50));
+            console.log('📊 TEST AUTOMATIQUE DE LA RECHERCHE');
+            console.log('='.repeat(50));
+            
+            setTimeout(() => {
+                console.log('\n🧪 Test 1 : Recherche vide');
+                const input = document.getElementById('searchTest');
+                input.value = '';
+                filterTableTest('searchTest', 'testTable');
+                
+                setTimeout(() => {
+                    console.log('\n🧪 Test 2 : Recherche "Amadou"');
+                    input.value = 'Amadou';
+                    input.dispatchEvent(new Event('input'));
+                    
+                    setTimeout(() => {
+                        console.log('\n🧪 Test 3 : Recherche "Info"');
+                        input.value = 'Info';
+                        input.dispatchEvent(new Event('input'));
+                        
+                        setTimeout(() => {
+                            console.log('\n🧪 Test 4 : Recherche "L3"');
+                            input.value = 'L3';
+                            input.dispatchEvent(new Event('input'));
+                            
+                            setTimeout(() => {
+                                console.log('\n🧪 Test 5 : Effacer recherche');
+                                input.value = '';
+                                input.dispatchEvent(new Event('input'));
+                                
+                                console.log('\n' + '='.repeat(50));
+                                console.log('✅ TOUS LES TESTS SONT TERMINÉS');
+                                console.log('='.repeat(50));
+                            }, 500);
+                        }, 500);
+                    }, 500);
+                }, 500);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

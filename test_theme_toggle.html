@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Theme Toggle</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="secretary_dashboard_modern.css">
+    <style>
+        body {
+            min-height: 100vh;
+            padding: 2rem;
+            transition: background 0.3s ease;
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-theme .test-container {
+            background: rgba(30, 41, 59, 0.9);
+            color: #f1f5f9;
+        }
+        
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+        
+        .status {
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+        
+        .status.light {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+        
+        .status.dark {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: #f1f5f9;
+        }
+        
+        .info {
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .test-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Bouton Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Changer le thème">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="test-container">
+        <h1>🧪 Test du Theme Toggle</h1>
+        
+        <div id="statusBox" class="status light">
+            ☀️ Mode actuel : <strong>CLAIR</strong>
+        </div>
+        
+        <div class="info">
+            <strong>📝 Instructions :</strong>
+            <ul>
+                <li>Cliquez sur le bouton violet en bas à droite</li>
+                <li>Le thème devrait changer instantanément</li>
+                <li>Ouvrez la console (F12) pour voir les logs</li>
+                <li>Rechargez la page : le thème doit être conservé</li>
+            </ul>
+        </div>
+        
+        <h2>Tests manuels :</h2>
+        <button class="test-button" onclick="testLightMode()">
+            ☀️ Forcer Mode Clair
+        </button>
+        <button class="test-button" onclick="testDarkMode()">
+            🌙 Forcer Mode Sombre
+        </button>
+        <button class="test-button" onclick="testToggle()">
+            🔄 Toggle
+        </button>
+        <button class="test-button" onclick="clearStorage()">
+            🗑️ Vider localStorage
+        </button>
+        
+        <div id="debugInfo" style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; font-family: monospace; font-size: 0.9rem;">
+            <strong>Debug Info:</strong>
+            <div id="debugContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // THEME TOGGLE - Identique au dashboard
+        // ========================================
+        (function() {
+            const themeToggle = document.getElementById('themeToggle');
+            console.log('🎨 Theme Toggle Init - Element:', themeToggle);
+            
+            if (!themeToggle) {
+                console.error('❌ Theme toggle button NOT FOUND!');
+                return;
+            }
+            
+            // Charger et appliquer le thème sauvegardé
+            const savedTheme = localStorage.getItem('secretary_theme');
+            console.log('💾 Saved theme from localStorage:', savedTheme);
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                const icon = themeToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+                console.log('🌙 Dark theme applied');
+                updateStatus();
+            } else {
+                console.log('☀️ Light theme (default)');
+            }
+            
+            // Attacher l'événement de clic
+            themeToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                console.log('🔘 Theme toggle CLICKED!');
+                
+                // Toggle la classe dark-theme
+                const isDark = document.body.classList.toggle('dark-theme');
+                const icon = this.querySelector('i');
+                
+                if (isDark) {
+                    // Mode sombre activé
+                    if (icon) {
+                        icon.classList.remove('fa-moon');
+                        icon.classList.add('fa-sun');
+                    }
+                    localStorage.setItem('secretary_theme', 'dark');
+                    console.log('🌙 Switched to DARK mode');
+                } else {
+                    // Mode clair activé
+                    if (icon) {
+                        icon.classList.remove('fa-sun');
+                        icon.classList.add('fa-moon');
+                    }
+                    localStorage.setItem('secretary_theme', 'light');
+                    console.log('☀️ Switched to LIGHT mode');
+                }
+                
+                console.log('Current body classes:', document.body.className);
+                updateStatus();
+                updateDebugInfo();
+            });
+            
+            console.log('✅ Theme toggle initialized successfully!');
+            updateDebugInfo();
+        })();
+        
+        function updateStatus() {
+            const statusBox = document.getElementById('statusBox');
+            const isDark = document.body.classList.contains('dark-theme');
+            
+            if (isDark) {
+                statusBox.className = 'status dark';
+                statusBox.innerHTML = '🌙 Mode actuel : <strong>SOMBRE</strong>';
+            } else {
+                statusBox.className = 'status light';
+                statusBox.innerHTML = '☀️ Mode actuel : <strong>CLAIR</strong>';
+            }
+        }
+        
+        function updateDebugInfo() {
+            const debugContent = document.getElementById('debugContent');
+            const isDark = document.body.classList.contains('dark-theme');
+            const savedTheme = localStorage.getItem('secretary_theme');
+            
+            debugContent.innerHTML = `
+                <div>Body classes: ${document.body.className || '(aucune)'}</div>
+                <div>isDark: ${isDark}</div>
+                <div>localStorage theme: ${savedTheme || '(non défini)'}</div>
+                <div>Button element: ${document.getElementById('themeToggle') ? '✅ Trouvé' : '❌ Non trouvé'}</div>
+            `;
+        }
+        
+        function testLightMode() {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem('secretary_theme', 'light');
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+            updateStatus();
+            updateDebugInfo();
+            console.log('☀️ Force LIGHT mode');
+        }
+        
+        function testDarkMode() {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('secretary_theme', 'dark');
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+            updateStatus();
+            updateDebugInfo();
+            console.log('🌙 Force DARK mode');
+        }
+        
+        function testToggle() {
+            document.body.classList.toggle('dark-theme');
+            updateStatus();
+            updateDebugInfo();
+            console.log('🔄 Manual toggle');
+        }
+        
+        function clearStorage() {
+            localStorage.removeItem('secretary_theme');
+            console.log('🗑️ localStorage cleared');
+            updateDebugInfo();
+            alert('localStorage vidé ! Rechargez la page.');
+        }
+        
+        // Update initial
+        setTimeout(() => {
+            updateStatus();
+            updateDebugInfo();
+        }, 100);
+    </script>
+</body>
+</html>

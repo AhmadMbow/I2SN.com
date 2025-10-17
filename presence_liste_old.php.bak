@@ -1,0 +1,260 @@
+<?php
+session_start();
+require_once 'config.php';
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+// Vérifie que l'utilisateur est connecté et est un professeur
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
+    header("Location: login.php");
+    exit;
+}
+
+$professeur_id = $_SESSION['user_id'];
+
+// Traduction du jour anglais vers français (minuscule)
+$jours = [
+    'monday'    => 'lundi',
+    'tuesday'   => 'mardi',
+    'wednesday' => 'mercredi',
+    'thursday'  => 'jeudi',
+    'friday'    => 'vendredi'
+];
+$jour_anglais = strtolower(date('l'));
+$jour_fr = $jours[$jour_anglais] ?? $jour_anglais;
+
+// Récupère les emplois du temps du jour
+$stmt = $pdo->prepare("SELECT * FROM emplois WHERE LOWER(jour) = ?");
+$stmt->execute([$jour_fr]);
+$emplois_du_jour = $stmt->fetchAll();
+
+// Récupère les matières enseignées par ce professeur
+$stmt = $pdo->prepare("SELECT matiere_id FROM prof_matieres WHERE professeur_id = ?");
+$stmt->execute([$professeur_id]);
+$matiere_ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+// Si aucune matière, éviter erreur SQL avec un tableau factice
+if (empty($matiere_ids)) {
+    $matiere_ids = [0]; // id impossible
+}
+
+// Prépare la liste des IDs pour la requête PostgreSQL ANY (array)
+$placeholders = implode(',', array_map('intval', $matiere_ids));
+
+echo "<h2>Liste de présence – " . ucfirst($jour_fr) . " " . date('d/m/Y') . "</h2>";
+
+$matiere_affichee = false;
+
+// Parcours chaque emploi du temps du jour
+foreach ($emplois_du_jour as $emploi) {
+    $filiere_id = $emploi['filiere_id'];
+    $niveau_id = $emploi['niveau_id'];
+
+    // Vérifie s’il y a au moins un créneau actif (1 = cours prévu)
+    $cours_du_jour = false;
+    for ($i = 1; $i <= 6; $i++) {
+        if (!empty($emploi["creneau$i"]) && $emploi["creneau$i"] == 1) {
+            $cours_du_jour = true;
+            break;
+        }
+    }
+    if (!$cours_du_jour) {
+        continue; // passe à l'emploi suivant si pas de cours
+    }
+
+    // Récupère les matières de ce prof pour cette filière et ce niveau
+    $sql = "SELECT m.id, m.nom 
+            FROM matieres m
+            JOIN matiere_filiere_niveau mf ON mf.matiere_id = m.id
+            WHERE mf.filiere_id = ? AND mf.niveau_id = ?
+              AND m.id = ANY(ARRAY[$placeholders]::int[])";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$filiere_id, $niveau_id]);
+    $matieres = $stmt->fetchAll();
+
+    foreach ($matieres as $matiere) {
+        $matiere_id = $matiere['id'];
+        $matiere_nom = htmlspecialchars($matiere['nom']);
+        $matiere_affichee = true;
+
+        // Récupère le nom de la filière et le code du niveau
+        $stmtNom = $pdo->prepare("
+            SELECT f.nom AS filiere_nom, n.code AS niveau_code 
+            FROM filieres f, niveaux n 
+            WHERE f.id = ? AND n.id = ?
+        ");
+        $stmtNom->execute([$filiere_id, $niveau_id]);
+        $resultNom = $stmtNom->fetch();
+        $filiere_nom = $resultNom['filiere_nom'] ?? 'Filière inconnue';
+        $niveau_code = $resultNom['niveau_code'] ?? 'Niveau inconnu';
+
+        echo "<h3>Matière : $matiere_nom ($niveau_code $filiere_nom)</h3>";
+
+        // Récupère les étudiants de cette filière et niveau
+        $stmt = $pdo->prepare("
+            SELECT e.id, u.nom, u.prenom
+            FROM etudiants e
+            JOIN users u ON u.id = e.user_id
+            WHERE e.filiere_id = ? AND e.niveau_id = ?
+        ");
+        $stmt->execute([$filiere_id, $niveau_id]);
+        $etudiants = $stmt->fetchAll();
+
+        // Formulaire de présence avec envoi POST vers enregistrer_presence.php
+        echo "<form method='POST' action='enregistrer_presence.php'>";
+        echo "<input type='hidden' name='matiere_id' value='$matiere_id'>";
+        // Envoi de la liste complète des étudiants (important pour savoir qui est absent)
+        foreach ($etudiants as $etudiant) {
+            $eid = $etudiant['id'];
+            echo "<input type='hidden' name='etudiants[]' value='$eid'>";
+        }
+        echo "<table border='1' cellpadding='6'><tr><th>Nom</th><th>Prénom</th><th>Présent</th></tr>";
+
+        foreach ($etudiants as $etudiant) {
+            $eid = $etudiant['id'];
+            $nom = htmlspecialchars($etudiant['nom']);
+            $prenom = htmlspecialchars($etudiant['prenom']);
+            echo "<tr>
+                    <td>$nom</td>
+                    <td>$prenom</td>
+                    <td><input type='checkbox' name='presents[]' value='$eid'></td>
+                  </tr>";
+        }
+
+        echo "</table><br>";
+        echo "<button type='submit'>Enregistrer</button>";
+        echo "</form><hr>";
+    }
+}
+
+if (!$matiere_affichee) {
+    echo "<p>Aucun cours à enregistrer aujourd’hui selon votre emploi du temps ou vos matières affectées.</p>";
+}
+?>
+
+
+
+<style>
+:root {
+  --primary: #0a1440;
+  --secondary: #2539a8;
+  --accent: #ffc107;
+  --accent-light: #ffdb4d;
+  --text-dark: #212529;
+  --text-light: #ffffff;
+  --background-light: #f0f4f8;
+  --background-alt: #f9fafc;
+  --btn-radius: 35px;
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+  --transition: all 0.3s ease;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(to bottom right, var(--background-light), #ffffff);
+  color: var(--text-dark);
+  padding: 2rem;
+  animation: fadeInBody 0.8s ease-in;
+}
+
+h2 {
+  text-align: center;
+  color: var(--primary);
+  margin-bottom: 2rem;
+  font-size: 1.8rem;
+}
+
+h3 {
+  margin-top: 2rem;
+  color: var(--secondary);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+form {
+  margin-top: 1rem;
+  margin-bottom: 3rem;
+  background: var(--background-alt);
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+form:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+table th, table td {
+  border: 1px solid #ddd;
+  padding: 0.8rem;
+  text-align: left;
+}
+
+table th {
+  background-color: var(--primary);
+  color: var(--text-light);
+  font-weight: 600;
+}
+
+table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+button[type="submit"] {
+  background: var(--accent);
+  color: var(--primary);
+  padding: 10px 24px;
+  border: none;
+  border-radius: var(--btn-radius);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+button[type="submit"]:hover {
+  background-color: var(--accent-light);
+  transform: scale(1.05);
+}
+
+@keyframes fadeInBody {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.btn-back-container {
+  margin-bottom: 1.5rem;
+  text-align: left; /* Aligné à gauche, tu peux mettre center ou right */
+}
+
+.btn-back {
+  display: inline-block;
+  background-color: var(--secondary);
+  color: var(--text-light);
+  padding: 10px 20px;
+  border-radius: var(--btn-radius);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+  user-select: none;
+}
+
+.btn-back:hover {
+  background-color: var(--accent);
+  color: var(--primary);
+  box-shadow: var(--shadow-lg);
+  transform: scale(1.05);
+}
+
+
+</style>

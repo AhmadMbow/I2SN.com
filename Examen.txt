@@ -1,0 +1,44 @@
+Voici une version corrigée et reformulée de l’examen pour qu’il soit plus clair, plus professionnel, et sans fautes de grammaire :
+
+---
+
+**Licence 3 Informatique – Examen de Développement Web (1ère session)**
+**Date : 19/02/2024 – Durée : 2h**
+
+**NB :** Les documents et l'utilisation de l'ordinateur sont autorisés.
+
+---
+
+### **Questions de cours** *(3 points par question)*
+
+1. Quels sont les composants principaux de l’architecture JEE ?
+
+2. À quoi sert l’injection de dépendances dans les frameworks MVC (Model-View-Controller) de type 2 ?
+
+3. Citez trois (3) avantages de l’utilisation d’un framework ORM (Object Relational Mapping) par rapport à l’utilisation classique de JDBC.
+
+---
+
+### **Exercice** *(11 points)*
+
+Vous devez réaliser une application web à l’aide du framework **PrimeFaces**, qui repose sur la technologie **JSF (JavaServer Faces)**.
+Cette application permet la création de produits commerciaux tels que le lait, le sucre, l’huile, etc.
+Chaque produit est identifié par :
+
+* un **numéro**,
+* un **libellé**,
+* un **prix unitaire**.
+
+L'utilisateur doit pouvoir afficher une page, saisir les données d’un produit, puis valider via un bouton de création.
+
+**Instructions :**
+
+* Écrivez uniquement le code de la page web (sans inclure l’en-tête),
+* Écrivez le code Java qui appelle la fonction de création du produit.
+* **Il n'est pas demandé de gérer la base de données.**
+
+---
+
+**Bonne chance !**
+
+

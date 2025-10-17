@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Recherche</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1d35;
+            color: white;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            margin-bottom: 20px;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        th {
+            background: rgba(102, 126, 234, 0.2);
+        }
+        tr {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log div {
+            margin-bottom: 5px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .info { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Test de Recherche Desktop vs Mobile</h1>
+        
+        <p>Tapez dans le champ de recherche ci-dessous :</p>
+        
+        <input type="text" 
+               id="searchTest" 
+               class="form-control" 
+               placeholder="🔍 Rechercher un étudiant...">
+        
+        <table id="testTable">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Filière</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Jean Dupont</td>
+                    <td>jean.dupont@email.com</td>
+                    <td>Informatique</td>
+                </tr>
+                <tr>
+                    <td>Marie Martin</td>
+                    <td>marie.martin@email.com</td>
+                    <td>Data Science</td>
+                </tr>
+                <tr>
+                    <td>Pierre Durand</td>
+                    <td>pierre.durand@email.com</td>
+                    <td>MPCI</td>
+                </tr>
+                <tr>
+                    <td>Sophie Bernard</td>
+                    <td>sophie.bernard@email.com</td>
+                    <td>Informatique</td>
+                </tr>
+                <tr>
+                    <td>Luc Petit</td>
+                    <td>luc.petit@email.com</td>
+                    <td>Data Science</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="log" id="logContainer">
+            <div class="info">📋 Console de logs - En attente d'événements...</div>
+        </div>
+    </div>
+
+    <script>
+        const logContainer = document.getElementById('logContainer');
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logDiv = document.createElement('div');
+            logDiv.className = type;
+            logDiv.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(logDiv);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function filterTable(inputId, tableId) {
+            const input = document.getElementById(inputId);
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById(tableId);
+            const tbody = table.getElementsByTagName('tbody')[0];
+            const tr = tbody.getElementsByTagName('tr');
+            let visibleCount = 0;
+
+            for (let i = 0; i < tr.length; i++) {
+                let td = tr[i].getElementsByTagName('td');
+                let found = false;
+                
+                for (let j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        let txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                
+                if (found) {
+                    tr[i].style.display = '';
+                    visibleCount++;
+                } else {
+                    tr[i].style.display = 'none';
+                }
+            }
+            
+            addLog(`✅ Filtre appliqué: "${input.value}" - ${visibleCount} résultat(s)`, 'success');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('🚀 Page chargée - Initialisation...', 'info');
+            
+            const searchTest = document.getElementById('searchTest');
+            
+            if (searchTest) {
+                addLog('✓ Input trouvé, ajout des événements...', 'success');
+                
+                // Attacher plusieurs types d'événements
+                const events = ['input', 'keyup', 'change', 'paste', 'focus', 'blur'];
+                
+                events.forEach(eventType => {
+                    searchTest.addEventListener(eventType, function(e) {
+                        addLog(`📡 Événement détecté: ${eventType} - Valeur: "${this.value}"`, 'info');
+                        
+                        if (eventType === 'input' || eventType === 'keyup' || eventType === 'change' || eventType === 'paste') {
+                            setTimeout(() => {
+                                filterTable('searchTest', 'testTable');
+                            }, 10);
+                        }
+                    });
+                });
+                
+                addLog(`✅ ${events.length} événements attachés`, 'success');
+                
+                // Test du clavier
+                searchTest.addEventListener('keydown', function(e) {
+                    addLog(`⌨️ Touche: ${e.key} (code: ${e.keyCode})`, 'info');
+                });
+                
+            } else {
+                addLog('❌ Input non trouvé !', 'error');
+            }
+            
+            addLog('✅ Initialisation terminée', 'success');
+            
+            // Détection du type d'appareil
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const deviceType = isMobile ? '📱 Mobile' : '💻 Desktop';
+            addLog(`Appareil détecté: ${deviceType}`, 'info');
+            addLog(`Navigateur: ${navigator.userAgent}`, 'info');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<?php
+session_start();
+require 'config.php';
+
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'secretary') {
+    header('Location: login.php');
+    exit;
+}
+
+$stmt = $pdo->query("SELECT id, nom, prenom, email, username, role FROM users ORDER BY nom");
+$utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des utilisateurs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+ 
+  <style>/* BASE */
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(to bottom right, #f0f4f8, #ffffff);
+  color: #212529;
+  margin: 0;
+  padding: 20px;
+  animation: fadeInBody 0.8s ease-in-out;
+}
+
+@keyframes fadeInBody {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2rem;
+  color: #0a1440;
+}
+
+a.back-btn {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 10px 20px;
+  background: #0a1440;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+a.back-btn:hover {
+  background: #2539a8;
+  transform: scale(1.03);
+}
+
+/* SEARCH */
+#searchInput {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 16px;
+  margin: 0 auto 30px auto;
+  font-size: 1rem;
+  border: 2px solid #ccc;
+  border-radius: 30px;
+  transition: border-color 0.3s ease;
+}
+
+#searchInput:focus {
+  border-color: #0a1440;
+  outline: none;
+}
+
+/* TABLE */
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: auto;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.user-table th,
+.user-table td {
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.user-table thead {
+  background-color: #0a1440;
+  color: white;
+}
+
+.user-table tbody tr:hover {
+  background-color: #f9fafc;
+}
+
+.action-buttons a {
+  margin-right: 10px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.edit-btn {
+  background: #ffc107;
+  color: #0a1440;
+}
+
+.edit-btn:hover {
+  background: #ffdb4d;
+  transform: scale(1.05);
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #c82333;
+  transform: scale(1.05);
+}
+
+/* MODAL */
+#modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 20, 64, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modalBox {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: slideInTop 0.4s ease;
+}
+
+@keyframes slideInTop {
+  from { transform: translateY(-40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modalBox p {
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  color: #0a1440;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: space-around;
+}
+
+.modalActions button {
+  padding: 10px 20px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modalActions button:first-child {
+  background-color: #6c757d;
+  color: white;
+}
+
+.modalActions button:first-child:hover {
+  background-color: #5a6268;
+}
+
+.modalActions button#confirmBtn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.modalActions button#confirmBtn:hover {
+  background-color: #c82333;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .user-table th, .user-table td {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  #searchInput {
+    width: 90%;
+  }
+
+  .modalBox {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<a href="secretary_dashboard.php" class="back-btn">← Retour au tableau de bord</a>
+
+<h2>Liste des utilisateurs</h2>
+
+<input type="text" id="searchInput" placeholder="🔍 Rechercher un nom ou email..." onkeyup="filterUsers()">
+<?php
+function traduireRole($role) {
+    switch ($role) {
+        case 'admin':
+            return 'Administrateur';
+        case 'secretary':
+            return 'Secrétaire';
+        case 'teacher':
+            return 'Professeur';
+        case 'student':
+            return 'Étudiant';
+        default:
+            return ucfirst($role);
+    }
+}
+?>
+
+<table class="user-table">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Prénom</th>
+      <th>Email</th>
+      <th>Nom d’utilisateur</th>
+      <th>Rôle</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <?php foreach ($utilisateurs as $u): ?>
+    <tr>
+      <td><?= htmlspecialchars($u['nom']) ?></td>
+      <td><?= htmlspecialchars($u['prenom']) ?></td>
+      <td><?= htmlspecialchars($u['email']) ?></td>
+      <td><?= htmlspecialchars($u['username']) ?></td>
+      <td><?= traduireRole(htmlspecialchars($u['role'])) ?></td>
+      <td class="action-buttons">
+        <a href="modifier_utilisateur.php?id=<?= $u['id'] ?>" class="edit-btn">Modifier</a>
+        <a href="javascript:void(0);" class="delete-btn" onclick="confirmDeletion(<?= $u['id'] ?>)">Supprimer</a>
+      </td>
+    </tr>
+    <?php endforeach; ?>
+  </tbody>
+</table>
+
+
+<!-- Modal de confirmation -->
+<div id="modalOverlay">
+  <div class="modalBox">
+    <p>Voulez-vous vraiment supprimer cet utilisateur ?</p>
+    <div class="modalActions">
+      <button onclick="closeModal()">Annuler</button>
+      <button id="confirmBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let deleteId = null;
+
+  function confirmDeletion(id) {
+    deleteId = id;
+    document.getElementById('modalOverlay').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+    deleteId = null;
+  }
+
+  document.getElementById('confirmBtn').addEventListener('click', function() {
+    if (deleteId !== null) {
+      window.location.href = `supprimer_utilisateur.php?id=${deleteId}`;
+    }
+  });
+
+  function filterUsers() {
+    const normalize = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const input = document.getElementById("searchInput");
+    const filter = normalize(input.value);
+    const rows = document.querySelectorAll(".user-table tbody tr");
+
+    rows.forEach(row => {
+      const text = normalize(row.innerText);
+      row.style.display = text.includes(filter) ? "" : "none";
+    });
+  }
+</script>
+
+</body>
+</html>

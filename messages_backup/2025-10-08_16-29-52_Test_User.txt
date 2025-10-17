@@ -1,0 +1,28 @@
+═══════════════════════════════════════════════════════
+NOUVEAU MESSAGE DE CONTACT - I2SN
+═══════════════════════════════════════════════════════
+
+Date/Heure : 08/10/2025 à 16:29:52
+
+┌─────────────────────────────────────────────────────┐
+│ INFORMATIONS DE L'EXPÉDITEUR                       │
+└─────────────────────────────────────────────────────┘
+Nom complet  : Test User
+Email        : ahmadoulebeau@gmail.com
+Téléphone    : 77 123 45 67
+
+┌─────────────────────────────────────────────────────┐
+│ MESSAGE                                             │
+└─────────────────────────────────────────────────────┘
+Sujet : Test depuis le formulaire
+
+Message :
+─────────────────────────────────────────────────────
+Ceci est un message de test pour vérifier que le système d'envoi
+d'emails fonctionne correctement.
+─────────────────────────────────────────────────────
+
+═══════════════════════════════════════════════════════
+Ce message a été sauvegardé localement.
+Consultez le dossier: messages_backup/
+═══════════════════════════════════════════════════════

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Découvrez les formations de I2SN : Licences et Masters en MPCI, Informatique, Sciences des Données, Gestion des Territoires">
+    <title>🎓 I2SN - Nos Formations | Licences & Masters</title>
+    <link rel="icon" href="logo.webp" type="image/webp">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<style>
+  /* ========================================
+     FORMATIONS PAGE - CUSTOM STYLES
+     ======================================== */
+  
+  /* Loading Animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Formations Header */
+  .formations-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .formations-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(30px, 30px) rotate(180deg); }
+  }
+
+  .formations-header-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .formations-header h2 {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    background: linear-gradient(to right, #fff, #ffc107);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .formations-header p {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.8;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .formations-header .header-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* Formation Cards Enhanced */
+  .formation-details {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  }
+
+  .formation-details .program-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+    animation: slideInLeft 0.8s ease;
+  }
+
+  .formation-details .program-card:nth-child(even) {
+    animation: slideInRight 0.8s ease;
+  }
+
+  .formation-details .program-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #ffc107 100%);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .formation-details .program-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .formation-details .program-card:hover {
+    transform: translateY(-15px) scale(1.03);
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.25);
+    border-color: #667eea;
+  }
+
+  .formation-details .program-card h3 {
+    font-size: 1.8rem;
+    color: #0a1440;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .formation-details .program-card h3::before {
+    content: "📚";
+    font-size: 2.5rem;
+  }
+
+  .formation-details .program-card p {
+    color: #495057;
+    line-height: 1.9;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .formation-details .btn-secondary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 30px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+  }
+
+  .formation-details .btn-secondary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+  }
+
+  .formation-details .btn-secondary i {
+    transition: transform 0.3s ease;
+  }
+
+  .formation-details .btn-secondary:hover i {
+    transform: translateX(5px);
+  }
+
+  /* Professional Licenses Section */
+  .professional-licenses {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .professional-licenses::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #667eea, transparent);
+  }
+
+  .professional-licenses h3 {
+    font-size: 2.5rem;
+    color: #0a1440;
+    margin-bottom: 2rem;
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+  }
+
+  .professional-licenses h3::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #ffc107);
+    border-radius: 2px;
+  }
+
+  .licenses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 3rem auto;
+  }
+
+  .license-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .license-card::before {
+    content: "✓";
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    font-size: 8rem;
+    color: rgba(67, 233, 123, 0.1);
+    font-weight: bold;
+    transform: rotate(15deg);
+  }
+
+  .license-card:hover {
+    transform: translateY(-10px) rotate(2deg);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+  }
+
+  .license-card i {
+    font-size: 3rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .license-card h4 {
+    font-size: 1.3rem;
+    color: #0a1440;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .professional-licenses .btn {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    color: #0a1440;
+    padding: 16px 40px;
+    font-weight: 700;
+    border-radius: 30px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 25px rgba(255,193,7,0.5);
+    transition: all 0.3s ease;
+    margin-top: 2rem;
+    font-size: 1.1rem;
+  }
+
+  .professional-licenses .btn:hover {
+    background: linear-gradient(135deg, #ffdb4d 0%, #ffc107 100%);
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 12px 35px rgba(255,193,7,0.7);
+  }
+
+  /* Scroll to Top Button */
+  .scroll-top-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1000;
+  }
+
+  .scroll-top-btn.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .scroll-top-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .formations-header h2 {
+      font-size: 2rem;
+    }
+
+    .formations-header p {
+      font-size: 1rem;
+    }
+
+    .formation-details .program-card h3 {
+      font-size: 1.5rem;
+    }
+
+    .licenses-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .professional-licenses .btn {
+      width: 90%;
+      padding: 14px 20px;
+      white-space: normal;
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .formations-header {
+      padding: 3rem 1rem 2rem;
+    }
+
+    .formations-header .header-icon {
+      font-size: 3rem;
+    }
+
+    .formation-details .program-card {
+      padding: 1.5rem;
+    }
+
+    .scroll-top-btn {
+      bottom: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<body>
+  <!-- Scroll to Top Button -->
+  <button id="scrollTopBtn" class="scroll-top-btn" title="Retour en haut">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <!-- Header -->
+  <header id="mainHeader">
+    <div class="container">
+      <div class="logo">
+        <img src="logo.webp" alt="Logo I2SN - Institut Des Sciences SOULEYMANE NIANG" />
+      </div>
+      <button class="menu-button" onclick="toggleMenu()" aria-label="Menu de navigation">
+        <i class="fas fa-bars"></i> Menu
+      </button>
+      <h1>Institut Des Sciences SOULEYMANE NIANG (I2SN)</h1>
+      <nav role="navigation" aria-label="Navigation principale">
+        <ul id="navMenu">
+          <li><a href="index.html"><i class="fas fa-home"></i> Accueil</a></li>
+          <li><a href="formations.html" class="active"><i class="fas fa-graduation-cap"></i> Formations</a></li>
+          <li><a href="metiers.html"><i class="fas fa-briefcase"></i> Métiers</a></li>
+          <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+          <li><a href="actualites.html"><i class="fas fa-newspaper"></i> Actualités</a></li>
+          <li><a href="Etudiants.php" class="btn-login"><i class="fas fa-sign-in-alt"></i> Se Connecter</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Section des formations -->
+  <main>
+    <section class="formations-header">
+      <div class="formations-header-content">
+        <i class="fas fa-university header-icon"></i>
+        <h2>Nos Formations</h2>
+        <p>Explorez nos différents programmes pour bâtir une carrière scientifique, technologique ou professionnelle solide.</p>
+      </div>
+    </section>
+
+    <section class="formation-details programs-grid">
+      <div class="program-card">
+        <h3>Licences et Masters MPCI</h3>
+        <p>Formations en Mathématiques, Physique, Chimie et Informatique, visant à préparer les étudiants aux défis scientifiques et technologiques modernes.</p>
+        <a href="licence-mpci.html" class="btn-secondary">
+          <span>En savoir plus</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+            <div class="program-card">
+        <h3>Licence et Master en Informatique</h3>
+        <p>Un programme complet pour former des experts en informatique avec des compétences avancées en programmation et en développement.</p>
+        <a href="licence-informatique.html" class="btn-secondary">
+          <span>En savoir plus</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="program-card">
+        <h3>Licence et Master en Sciences des Données</h3>
+        <p>Prépare les étudiants à une carrière dans l'analyse de données et la gestion des systèmes de données.</p>
+        <a href="licence-sciences-des-donnees.html" class="btn-secondary">
+          <span>En savoir plus</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="program-card">
+        <h3>Gestion des Territoires et des Collectivités</h3>
+        <p>Un programme axé sur l'aménagement du territoire, la gouvernance locale et le développement durable, destiné à former des experts capables d'analyser, planifier et gérer les espaces urbains et ruraux.</p>
+        <a href="gestion-des-territoires.html" class="btn-secondary">
+          <span>En savoir plus</span>
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </section>
+
+    </section>
+
+    <!-- Licences Professionnelles -->
+    <section class="professional-licenses">
+      <h3>Licences Professionnelles</h3>
+      <div class="licenses-grid">
+        <div class="license-card">
+          <i class="fas fa-solar-panel"></i>
+          <h4>Énergies Renouvelables</h4>
+        </div>
+        <div class="license-card">
+          <i class="fas fa-microscope"></i>
+          <h4>Instrumentation - Mesures et Contrôle Qualité</h4>
+        </div>
+        <div class="license-card">
+          <i class="fas fa-satellite"></i>
+          <h4>Électronique, Télécommunications et Systèmes Embarqués</h4>
+        </div>
+        <div class="license-card">
+          <i class="fas fa-heartbeat"></i>
+          <h4>Instrumentation Hospitalière et Ingénierie Biomédicale</h4>
+        </div>
+      </div>
+      <a href="licences-professionnelles.html" class="btn">
+        <span>Découvrir toutes nos licences professionnelles</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4><i class="fas fa-university"></i> I2SN</h4>
+        <p>Institut Des Sciences SOULEYMANE NIANG</p>
+        <p>Excellence, Innovation, Avenir</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4><i class="fas fa-link"></i> Liens Rapides</h4>
+        <ul class="footer-links">
+          <li><a href="index.html"><i class="fas fa-angle-right"></i> Accueil</a></li>
+          <li><a href="formations.html"><i class="fas fa-angle-right"></i> Formations</a></li>
+          <li><a href="metiers.html"><i class="fas fa-angle-right"></i> Métiers</a></li>
+          <li><a href="contact.html"><i class="fas fa-angle-right"></i> Contact</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4><i class="fas fa-share-alt"></i> Réseaux Sociaux</h4>
+        <div class="social-icons">
+          <a href="https://www.facebook.com/profile.php?id=61570066372961" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <i class="fab fa-facebook"></i>
+          </a>
+          <a href="https://www.instagram.com/i2sn_school" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <i class="fab fa-linkedin"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2024 I2SN. Tous droits réservés. | Développé avec <i class="fas fa-heart" style="color: #ff6b6b;"></i> par l'équipe I2SN</p>
+    </div>
+  </footer>
+
+  <script>
+    // Menu Toggle
+    function toggleMenu() {
+      document.getElementById("navMenu").classList.toggle("active");
+    }
+
+    // Scroll to Top Button
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    window.addEventListener('scroll', () => {
+      if (window.pageYOffset > 300) {
+        scrollTopBtn.classList.add('visible');
+      } else {
+        scrollTopBtn.classList.remove('visible');
+      }
+      
+      // Header shrink on scroll
+      const header = document.getElementById('mainHeader');
+      if (window.pageYOffset > 100) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // Active Link Highlight
+    const currentLocation = location.pathname.split('/').pop() || 'formations.html';
+    const menuItems = document.querySelectorAll('nav ul li a');
+    
+    menuItems.forEach(item => {
+      if (item.getAttribute('href') === currentLocation) {
+        item.classList.add('active');
+      }
+    });
+  </script>
+</body>
+</html>

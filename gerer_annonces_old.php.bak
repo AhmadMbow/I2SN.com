@@ -1,0 +1,204 @@
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+require 'config.php';
+
+// Suppression si demandé
+if (isset($_GET['supprimer'])) {
+    $id = intval($_GET['supprimer']);
+    $stmt = $pdo->prepare("DELETE FROM annonces WHERE id = ?");
+    $stmt->execute([$id]);
+    // Redirection pour éviter la resoumission
+    header("Location: gerer_annonces.php");
+    exit;
+}
+
+// Récupération des annonces depuis la base
+$stmt = $pdo->query("SELECT * FROM annonces");
+$annonces = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des annonces</title>
+  <style>body {
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(to bottom right, #f0f4f8, #ffffff);
+  color: #212529;
+  padding: 30px;
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+  text-align: center;
+  color: #0a1440;
+  margin-bottom: 30px;
+  font-size: 2rem;
+}
+
+a.button {
+  text-decoration: none;
+  display: inline-block;
+  padding: 10px 20px;
+  font-weight: 600;
+  border-radius: 10px;
+  margin: 10px 5px;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+}
+
+a.add {
+  background-color: #28a745;
+  color: white;
+  box-shadow: 0 6px 14px rgba(40, 167, 69, 0.4);
+}
+
+a.add:hover {
+  background-color: #218838;
+  transform: scale(1.05);
+}
+
+a.edit {
+  background-color: #ffc107;
+  color: #0a1440;
+}
+
+a.edit:hover {
+  background-color: #ffdb4d;
+  transform: scale(1.05);
+}
+
+a.delete {
+  background-color: #dc3545;
+  color: white;
+}
+
+a.delete:hover {
+  background-color: #c82333;
+  transform: scale(1.05);
+}
+
+a.return {
+  display: block;
+  text-align: center;
+  margin-top: 30px;
+  color: #0a1440;
+  font-weight: bold;
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+a.return:hover {
+  color: #2539a8;
+}
+
+/* TABLE STYLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  margin: 0 auto;
+}
+
+th, td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e9ecef;
+  vertical-align: top;
+}
+
+thead {
+  background-color: #0a1440;
+  color: white;
+}
+
+tbody tr:hover {
+  background-color: #f9fafc;
+}
+
+td:nth-child(2) {
+  max-width: 400px;
+  word-wrap: break-word;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  table, thead, tbody, th, td, tr {
+    display: block;
+  }
+
+  th {
+    background-color: transparent;
+    color: #0a1440;
+    padding-top: 10px;
+  }
+
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+  }
+
+  td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+    color: #0a1440;
+  }
+
+  td:last-child {
+    margin-bottom: 15px;
+  }
+
+  a.button {
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+</style>
+</head>
+<body>
+
+    <h2>📢 Gestion des annonces</h2>
+
+    <a href="ajouter_annonce.php" class="button add">➕ Nouvelle annonce</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Contenu</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+    <tbody>
+    <?php foreach ($annonces as $annonce): ?>
+        <tr>
+            <td><?= htmlspecialchars($annonce['titre']) ?></td>
+            <td><?= htmlspecialchars($annonce['contenu']) ?></td>
+           <td><?= date('d/m/Y H:i', strtotime($annonce['created_at'])) ?></td>
+            <td>
+                <a class="button edit" href="modifier_annonce.php?id=<?= $annonce['id'] ?>">✏️ Modifier</a>
+                <a class="button delete" href="gerer_annonces.php?supprimer=<?= $annonce['id'] ?>" onclick="return confirm('Supprimer cette annonce ?')">🗑 Supprimer</a>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+    <a class="return" href="secretary_dashboard.php">⬅ Retour au tableau de bord</a>
+
+</body>
+</html>

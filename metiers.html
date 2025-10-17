@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Découvrez les métiers possibles après nos formations I2SN : Data Scientist, Développeur, Ingénieur, Urbaniste et plus encore">
+    <title>💼 I2SN - Métiers & Carrières | Débouchés Professionnels</title>
+    <link rel="icon" href="logo.webp" type="image/webp">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+  <style>
+  /* ========================================
+     METIERS PAGE - CUSTOM STYLES
+     ======================================== */
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(30px, 30px) rotate(180deg);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  /* Hero Section */
+  .hero {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    text-align: center;
+    padding: 5rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .hero .hero-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+    text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(to right, #fff, #ffc107);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  /* Career Category */
+  .career-category {
+    padding: 5rem 2rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+    text-align: center;
+  }
+
+  .career-category h3 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #0a1440;
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+  }
+
+  .career-category h3::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    border-radius: 2px;
+  }
+
+  .career-category .section-subtitle {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-bottom: 3rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .careers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .career-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+    text-align: left;
+    animation: slideInLeft 0.8s ease;
+  }
+
+  .career-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .career-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .career-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(79, 172, 254, 0.25);
+    border-color: #4facfe;
+  }
+
+  .career-card h4 {
+    font-size: 1.4rem;
+    color: #0a1440;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .career-card h4 i {
+    color: #4facfe;
+    font-size: 1.8rem;
+  }
+
+  .career-card .degree {
+    display: inline-block;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .career-card p {
+    color: #495057;
+    line-height: 1.8;
+    font-size: 1rem;
+  }
+
+  /* Partners Section */
+  .partners {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .partners::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #fff, transparent);
+  }
+
+  .partners h3 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: white;
+    font-weight: 800;
+    text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  .partners .section-subtitle {
+    font-size: 1.1rem;
+    margin-bottom: 3rem;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .partners-list {
+    display: flex;
+    justify-content: center;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .partner {
+    background: white;
+    padding: 3rem;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    animation: fadeInUp 1s ease;
+    transition: all 0.3s ease;
+  }
+
+  .partner:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+  }
+
+  .partner img {
+    max-width: 250px;
+    margin-bottom: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .partner p {
+    font-size: 1.05rem;
+    color: #495057;
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+
+  .partner a {
+    color: #4facfe;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .partner a:hover {
+    color: #00f2fe;
+    gap: 15px;
+  }
+
+  .partner button {
+    margin-top: 1.5rem;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .partner button:hover {
+    background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(79, 172, 254, 0.6);
+  }
+
+  /* Video Preview */
+  #video-preview {
+    display: none;
+    margin-top: 2rem;
+    width: 100%;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  #video-preview.show {
+    display: block !important;
+    animation: fadeInUp 0.6s ease-in-out;
+  }
+
+  #video-preview video {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Career Tips */
+  .career-tips {
+    background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+    padding: 5rem 2rem;
+    text-align: center;
+  }
+
+  .career-tips h3 {
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    color: #0a1440;
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+  }
+
+  .career-tips h3::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #f093fb, #f5576c);
+    border-radius: 2px;
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .tip-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tip-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+  }
+
+  .tip-card:hover {
+    transform: translateY(-10px) rotate(1deg);
+    box-shadow: 0 20px 60px rgba(240, 147, 251, 0.25);
+  }
+
+  .tip-card i {
+    font-size: 3rem;
+    color: #f093fb;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .tip-card h4 {
+    font-size: 1.5rem;
+    color: #0a1440;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .tip-card p {
+    color: #495057;
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  /* Scroll to Top Button */
+  .scroll-top-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(79, 172, 254, 0.4);
+    transition: all 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1000;
+  }
+
+  .scroll-top-btn.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .scroll-top-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(79, 172, 254, 0.6);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero h1 {
+      font-size: 2rem;
+    }
+
+    .hero p {
+      font-size: 1rem;
+    }
+
+    .careers-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tips-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .partner {
+      padding: 2rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero {
+      padding: 3rem 1rem 2rem;
+    }
+
+    .hero .hero-icon {
+      font-size: 3rem;
+    }
+
+    .career-category h3,
+    .partners h3,
+    .career-tips h3 {
+      font-size: 2rem;
+    }
+
+    .scroll-top-btn {
+      bottom: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<body>
+    <!-- Scroll to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top-btn" title="Retour en haut">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Header -->
+    <header id="mainHeader">
+        <div class="container">
+            <div class="logo">
+                <img src="logo.webp" alt="Logo I2SN - Institut Des Sciences SOULEYMANE NIANG">
+            </div>
+            <button class="menu-button" onclick="toggleMenu()" aria-label="Menu de navigation">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+            <h1>Institut Des Sciences SOULEYMANE NIANG (I2SN)</h1>
+        </div>
+        <nav role="navigation" aria-label="Navigation principale">
+            <ul id="navMenu">
+                <li><a href="index.html"><i class="fas fa-home"></i> Accueil</a></li>
+                <li><a href="formations.html"><i class="fas fa-graduation-cap"></i> Formations</a></li>
+                <li><a href="metiers.html" class="active"><i class="fas fa-briefcase"></i> Métiers</a></li>
+                <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
+                <li><a href="actualites.html"><i class="fas fa-newspaper"></i> Actualités</a></li>
+                <li><a href="Etudiants.php" class="btn-login"><i class="fas fa-sign-in-alt"></i> Se Connecter</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <i class="fas fa-briefcase hero-icon"></i>
+            <h1>Les Métiers Après Nos Formations</h1>
+            <p>Explorez les carrières possibles dans les domaines scientifiques et techniques grâce à notre enseignement de qualité.</p>
+        </div>
+    </section>
+
+    <!-- Section Les Métiers -->
+    <main>
+       <section class="career-category">
+            <h3>Nos Formations et les Métiers Correspondants</h3>
+            <p class="section-subtitle">Découvrez les différents métiers que vous pourrez exercer après avoir suivi nos formations spécialisées, que ce soit à la Licence ou au Master.</p>
+            
+            <div class="careers-grid">
+                <!-- MPCI Licence -->
+                <div class="career-card">
+                    <h4><i class="fas fa-flask"></i> Licence MPCI</h4>
+                    <span class="degree">Licence</span>
+                    <p><strong>Métiers :</strong> Ingénieur informatique, Chercheur scientifique, Analyste de données</p>
+                </div>
+
+                <!-- MPCI Master -->
+                <div class="career-card">
+                    <h4><i class="fas fa-atom"></i> Master MPCI</h4>
+                    <span class="degree">Master</span>
+                    <p><strong>Métiers :</strong> Chercheur R&D, Data Scientist avancé, Ingénieur en systèmes complexes</p>
+                </div>
+
+                <!-- Informatique Licence -->
+                <div class="career-card">
+                    <h4><i class="fas fa-laptop-code"></i> Licence en Informatique</h4>
+                    <span class="degree">Licence</span>
+                    <p><strong>Métiers :</strong> Développeur, Architecte logiciel, Consultant en systèmes informatiques</p>
+                </div>
+
+                <!-- Informatique Master -->
+                <div class="career-card">
+                    <h4><i class="fas fa-robot"></i> Master en Informatique</h4>
+                    <span class="degree">Master</span>
+                    <p><strong>Métiers :</strong> Expert en intelligence artificielle, Architecte logiciel senior, Consultant technique</p>
+                </div>
+
+                <!-- Gestion Territoires Licence -->
+                <div class="career-card">
+                    <h4><i class="fas fa-map-marked-alt"></i> Licence en Gestion des Territoires</h4>
+                    <span class="degree">Licence</span>
+                    <p><strong>Métiers :</strong> Chargé de mission en développement local, Agent de collectivité territoriale, Urbaniste</p>
+                </div>
+
+                <!-- Gestion Territoires Master -->
+                <div class="career-card">
+                    <h4><i class="fas fa-city"></i> Master en Gestion des Territoires</h4>
+                    <span class="degree">Master</span>
+                    <p><strong>Métiers :</strong> Directeur ou cadre supérieur dans une collectivité, Consultant en aménagement territorial, Responsable de projets ONG</p>
+                </div>
+
+                <!-- Sciences des Données Licence -->
+                <div class="career-card">
+                    <h4><i class="fas fa-chart-line"></i> Licence en Sciences des Données</h4>
+                    <span class="degree">Licence</span>
+                    <p><strong>Métiers :</strong> Data Scientist, Analyste de données, Consultant en Big Data</p>
+                </div>
+
+                <!-- Sciences des Données Master -->
+                <div class="career-card">
+                    <h4><i class="fas fa-brain"></i> Master en Sciences des Données</h4>
+                    <span class="degree">Master</span>
+                    <p><strong>Métiers :</strong> Data Scientist avancé, Expert en machine learning, Chef de projet Data</p>
+                </div>
+
+                <!-- Licences Professionnelles -->
+                <div class="career-card">
+                    <h4><i class="fas fa-tools"></i> Licences Professionnelles</h4>
+                    <span class="degree">Licence Pro</span>
+                    <p><strong>Métiers :</strong> Ingénieur en énergies renouvelables, Technicien en instrumentation, Ingénieur biomédical</p>
+                </div>
+
+                <!-- Masters Professionnels -->
+                <div class="career-card">
+                    <h4><i class="fas fa-award"></i> Masters Professionnels</h4>
+                    <span class="degree">Master Pro</span>
+                    <p><strong>Métiers :</strong> Expert en énergies renouvelables, Ingénieur senior en instrumentation, Consultant biomédical</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Section Partenaire -->
+        <section class="partners">
+            <h3>Notre Partenaire Officiel</h3>
+            <p class="section-subtitle">
+                L'Institut des Sciences Souleymane Niang (I2SN) est fier de collaborer avec <strong>MeoSkills</strong>, un organisme de formation professionnelle reconnu en France.
+            </p>
+            <div class="partners-list">
+                <div class="partner">
+                    <img src="meoskills-logo.png" alt="MeoSkills - Partenaire Officiel I2SN">
+                    <p>
+                        Grâce à ce partenariat stratégique, nos étudiants pourront suivre <strong>des cours en ligne</strong> dispensés par MeoSkills et obtenir à l'issue de leur formation un <strong>diplôme reconnu par l'État français</strong>.
+                    </p>
+                    <p>
+                        <a href="https://meoskills.fr/" target="_blank" rel="noopener noreferrer">
+                            <span>Découvrir MeoSkills</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </p>
+
+                    <!-- Bouton Voir aperçu -->
+                    <button onclick="toggleVideo()">
+                        <i class="fas fa-play-circle"></i>
+                        <span>Voir aperçu</span>
+                    </button>
+
+                    <!-- Vidéo locale ou hébergée -->
+                    <div id="video-preview">
+                        <video controls>
+                            <source src="apercu-meoskills.mp4" type="video/mp4">
+                            Votre navigateur ne prend pas en charge la lecture vidéo.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Conseils Carrière -->
+        <section class="career-tips">
+            <h3>Conseils pour Construire Votre Carrière</h3>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <i class="fas fa-users"></i>
+                    <h4>Réseautage</h4>
+                    <p>Participez à des événements et engagez-vous avec des professionnels du secteur pour élargir votre réseau.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h4>Stages</h4>
+                    <p>Effectuez des stages pour obtenir une expérience pratique et vous faire connaître des recruteurs.</p>
+                </div>
+                <div class="tip-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h4>Formation Continue</h4>
+                    <p>Ne cessez jamais d'apprendre pour rester compétitif dans un secteur en constante évolution.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4><i class="fas fa-university"></i> I2SN</h4>
+                <p>Institut Des Sciences SOULEYMANE NIANG</p>
+                <p>Excellence, Innovation, Avenir</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4><i class="fas fa-link"></i> Liens Rapides</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-angle-right"></i> Accueil</a></li>
+                    <li><a href="formations.html"><i class="fas fa-angle-right"></i> Formations</a></li>
+                    <li><a href="metiers.html"><i class="fas fa-angle-right"></i> Métiers</a></li>
+                    <li><a href="contact.html"><i class="fas fa-angle-right"></i> Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4><i class="fas fa-share-alt"></i> Réseaux Sociaux</h4>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/profile.php?id=61570066372961" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="https://www.instagram.com/i2sn_school" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2024 I2SN. Tous droits réservés. | Développé avec <i class="fas fa-heart" style="color: #ff6b6b;"></i> par l'équipe I2SN</p>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Toggle
+        function toggleMenu() {
+            document.getElementById("navMenu").classList.toggle("active");
+        }
+
+        // Toggle Video
+        function toggleVideo() {
+            const videoPreview = document.getElementById('video-preview');
+            if (videoPreview.classList.contains('show')) {
+                videoPreview.classList.remove('show');
+            } else {
+                videoPreview.classList.add('show');
+                videoPreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Scroll to Top Button
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+            
+            // Header shrink on scroll
+            const header = document.getElementById('mainHeader');
+            if (window.pageYOffset > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Active Link Highlight
+        const currentLocation = location.pathname.split('/').pop() || 'metiers.html';
+        const menuItems = document.querySelectorAll('nav ul li a');
+        
+        menuItems.forEach(item => {
+            if (item.getAttribute('href') === currentLocation) {
+                item.classList.add('active');
+            }
+        });
+    </script>
+</body>
+
+</html>

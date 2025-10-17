@@ -1,0 +1,282 @@
+:root {
+  --primary: #0a1440;
+  --secondary: #2539a8;
+  --accent: #ffc107;
+  --accent-light: #ffdb4d;
+  --text-dark: #212529;
+  --text-light: #ffffff;
+  --background-light: #f0f4f8;
+  --background-alt: #f9fafc;
+  --success: #28a745;
+  --danger: #e74c3c;
+  --radius: 18px;
+  --btn-radius: 35px;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+  --transition: all 0.3s ease;
+  --font-main: 'Poppins', sans-serif;
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  background: linear-gradient(to bottom right, var(--background-light), #ffffff);
+  color: var(--text-dark);
+  line-height: 1.7;
+  animation: fadeInBody 0.8s ease-in-out;
+  padding: 30px 15px;
+}
+
+@keyframes fadeInBody {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.container {
+  background: white;
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin: auto;
+  max-width: 1140px;
+  box-shadow: var(--shadow-md);
+  animation: fadeInBody 0.8s ease forwards;
+}
+
+/* TITRES */
+h1, h2, h3 {
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 2.5rem;
+  animation: slideInLeft 0.8s ease-in-out;
+}
+
+h3 {
+  font-size: 2rem;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 6px;
+  margin-top: 2rem;
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 30px;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+thead {
+  background: var(--primary);
+  color: var(--accent);
+}
+
+th, td {
+  padding: 14px 18px;
+  text-align: center;
+}
+
+tbody tr {
+  background-color: #fff;
+  transition: background 0.3s ease;
+}
+
+tbody tr:hover {
+  background-color: #e7f1ff;
+}
+
+/* BOUTONS */
+button,
+a.btn,
+.logout-btn,
+.btn-mdp {
+  padding: 12px 24px;
+  border-radius: var(--btn-radius);
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition);
+  display: inline-block;
+  box-shadow: var(--shadow-sm);
+}
+
+.logout-btn {
+  background: var(--danger);
+  color: white;
+  float: right;
+}
+
+.logout-btn:hover {
+  background-color: #c0392b;
+  transform: scale(1.05);
+}
+
+.btn-mdp {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--secondary);
+  color: white;
+  font-size: 0.9rem;
+  z-index: 1000;
+}
+
+.btn-mdp:hover {
+  background: var(--accent);
+  color: var(--primary);
+}
+
+/* ANNONCES */
+.annonces ul {
+  list-style: none;
+}
+
+.annonces li {
+  background: var(--background-alt);
+  border-left: 6px solid var(--secondary);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.annonces li:hover {
+  background-color: #e9f3ff;
+}
+
+.annonces strong {
+  color: var(--primary);
+  font-size: 1.2rem;
+}
+
+.annonces p {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: #333;
+}
+
+/* BADGE */
+.badge, .badge-nouveau {
+  background: var(--success);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 5px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-left: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  background: #ef4444;
+}
+
+/* LIENS */
+a {
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* INBOX */
+.inbox-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color: var(--secondary);
+  transition: var(--transition);
+}
+
+.inbox-link:hover .badge {
+  transform: scale(1.1);
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+  h2 {
+    font-size: 2rem;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+  }
+
+  .container {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .logout-btn {
+    width: 100%;
+    float: none;
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .btn-mdp {
+    font-size: 0.8rem;
+    padding: 10px 18px;
+  }
+
+  .inbox-link {
+    font-size: 1rem;
+  }
+
+  .annonces li {
+    padding: 16px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 500px) {
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .badge, .badge-nouveau {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+
+  .btn-mdp {
+    right: 10px;
+    bottom: 10px;
+  }
+}

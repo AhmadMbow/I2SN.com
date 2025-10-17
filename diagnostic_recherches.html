@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Diagnostic Complet - Recherches Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .diagnostic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .diagnostic-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .diagnostic-card.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .diagnostic-card.success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .diagnostic-card.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .diagnostic-card h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .diagnostic-card pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .status-item .label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .status-item .value {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-item .value.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-item .value.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn.secondary {
+            background: #64748b;
+        }
+
+        .btn.secondary:hover {
+            background: #475569;
+        }
+
+        .console-output {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .console-output .log-line {
+            margin-bottom: 0.5rem;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+
+        .console-output .log-line.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .console-output .log-line.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .console-output .log-line.info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Diagnostic Complet - Recherches Dashboard</h1>
+        <p class="subtitle">Analyse automatique de tous les composants de recherche</p>
+
+        <div style="margin-bottom: 2rem;">
+            <button class="btn" onclick="runFullDiagnostic()">
+                ▶️ Lancer le Diagnostic Complet
+            </button>
+            <button class="btn secondary" onclick="location.reload()">
+                🔄 Réinitialiser
+            </button>
+        </div>
+
+        <div class="diagnostic-grid" id="diagnosticGrid">
+            <!-- Les cartes seront générées ici -->
+        </div>
+
+        <div class="console-output" id="consoleOutput">
+            <div class="log-line info">💡 Prêt pour le diagnostic. Cliquez sur "Lancer le Diagnostic Complet"</div>
+        </div>
+    </div>
+
+    <script>
+        // Stockage des logs
+        let logs = [];
+
+        // Fonction pour logger
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logMessage = `[${timestamp}] ${message}`;
+            logs.push({ message: logMessage, type });
+            
+            const output = document.getElementById('consoleOutput');
+            const logLine = document.createElement('div');
+            logLine.className = `log-line ${type}`;
+            logLine.textContent = logMessage;
+            output.appendChild(logLine);
+            output.scrollTop = output.scrollHeight;
+            
+            console.log(logMessage);
+        }
+
+        // Fonction pour créer une carte de diagnostic
+        function createDiagnosticCard(title, status, details, type = 'info') {
+            return `
+                <div class="diagnostic-card ${type}">
+                    <h3>
+                        ${status === 'success' ? '✅' : status === 'error' ? '❌' : '⚠️'} 
+                        ${title}
+                    </h3>
+                    ${details}
+                </div>
+            `;
+        }
+
+        // Diagnostic complet
+        async function runFullDiagnostic() {
+            const grid = document.getElementById('diagnosticGrid');
+            grid.innerHTML = '<div style="text-align: center; padding: 2rem;" class="loading">⏳ Diagnostic en cours...</div>';
+            
+            logs = [];
+            document.getElementById('consoleOutput').innerHTML = '';
+            
+            log('🚀 Démarrage du diagnostic complet', 'info');
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            let diagnosticHTML = '';
+            let allPassed = true;
+
+            // TEST 1: Vérifier les éléments HTML
+            log('📋 Test 1: Vérification des éléments HTML', 'info');
+            const searchElements = [
+                { id: 'searchStudent', name: 'Recherche Étudiants' },
+                { id: 'searchNote', name: 'Recherche Notes' },
+                { id: 'searchCreneau', name: 'Recherche Créneaux' },
+                { id: 'searchAnnonces', name: 'Recherche Annonces' }
+            ];
+
+            let elementsHTML = '<div>';
+            let elementsMissing = 0;
+
+            searchElements.forEach(elem => {
+                const element = document.getElementById(elem.id);
+                const exists = element !== null;
+                
+                if (!exists) {
+                    elementsMissing++;
+                    allPassed = false;
+                    log(`❌ Element ${elem.id} NON trouvé`, 'error');
+                } else {
+                    log(`✅ Element ${elem.id} trouvé`, 'success');
+                }
+                
+                elementsHTML += `
+                    <div class="status-item">
+                        <span class="label">${elem.name}</span>
+                        <span class="value ${exists ? 'success' : 'error'}">
+                            ${exists ? '✓ Existe' : '✗ Manquant'}
+                        </span>
+                    </div>
+                `;
+            });
+            elementsHTML += '</div>';
+
+            diagnosticHTML += createDiagnosticCard(
+                'Éléments HTML',
+                elementsMissing === 0 ? 'success' : 'error',
+                elementsHTML,
+                elementsMissing === 0 ? 'success' : 'error'
+            );
+
+            // TEST 2: Vérifier les tables
+            log('📋 Test 2: Vérification des tables', 'info');
+            const tables = [
+                { id: 'studentsTable', name: 'Table Étudiants' },
+                { id: 'notesTable', name: 'Table Notes' },
+                { id: 'creneauxTable', name: 'Table Créneaux' },
+                { id: 'annoncesGrid', name: 'Grid Annonces' }
+            ];
+
+            let tablesHTML = '<div>';
+            let tablesMissing = 0;
+
+            tables.forEach(table => {
+                const element = document.getElementById(table.id);
+                const exists = element !== null;
+                const hasRows = exists ? (element.querySelectorAll('tr, .annonce-card').length > 0) : false;
+                
+                if (!exists) {
+                    tablesMissing++;
+                    allPassed = false;
+                    log(`❌ Table ${table.id} NON trouvée`, 'error');
+                } else {
+                    log(`✅ Table ${table.id} trouvée (${hasRows ? 'avec données' : 'vide'})`, 'success');
+                }
+                
+                tablesHTML += `
+                    <div class="status-item">
+                        <span class="label">${table.name}</span>
+                        <span class="value ${exists ? 'success' : 'error'}">
+                            ${exists ? (hasRows ? '✓ OK + Données' : '✓ OK (vide)') : '✗ Manquant'}
+                        </span>
+                    </div>
+                `;
+            });
+            tablesHTML += '</div>';
+
+            diagnosticHTML += createDiagnosticCard(
+                'Tables & Grids',
+                tablesMissing === 0 ? 'success' : 'error',
+                tablesHTML,
+                tablesMissing === 0 ? 'success' : 'error'
+            );
+
+            // TEST 3: Vérifier les classes CSS
+            log('📋 Test 3: Vérification des classes CSS', 'info');
+            const testDiv = document.createElement('div');
+            testDiv.classList.add('search-hidden');
+            document.body.appendChild(testDiv);
+            
+            const computedStyle = window.getComputedStyle(testDiv);
+            const displayValue = computedStyle.display;
+            const isHidden = displayValue === 'none';
+            
+            document.body.removeChild(testDiv);
+
+            if (isHidden) {
+                log(`✅ Classe .search-hidden fonctionne (display: none)`, 'success');
+            } else {
+                log(`❌ Classe .search-hidden ne fonctionne PAS (display: ${displayValue})`, 'error');
+                allPassed = false;
+            }
+
+            const cssHTML = `
+                <div>
+                    <div class="status-item">
+                        <span class="label">.search-hidden</span>
+                        <span class="value ${isHidden ? 'success' : 'error'}">
+                            ${isHidden ? '✓ Fonctionne' : '✗ Ne fonctionne pas'}
+                        </span>
+                    </div>
+                    <pre>display: ${displayValue}</pre>
+                </div>
+            `;
+
+            diagnosticHTML += createDiagnosticCard(
+                'Classes CSS',
+                isHidden ? 'success' : 'error',
+                cssHTML,
+                isHidden ? 'success' : 'error'
+            );
+
+            // TEST 4: Vérifier les fonctions JavaScript
+            log('📋 Test 4: Vérification des fonctions JavaScript', 'info');
+            const functions = [
+                'filterStudentsTable',
+                'filterNotesTable',
+                'filterCreneauxTable',
+                'filterAnnonces'
+            ];
+
+            let functionsHTML = '<div>';
+            let functionsMissing = 0;
+
+            functions.forEach(funcName => {
+                const exists = typeof window[funcName] === 'function';
+                
+                if (!exists) {
+                    functionsMissing++;
+                    allPassed = false;
+                    log(`❌ Fonction ${funcName}() NON trouvée`, 'error');
+                } else {
+                    log(`✅ Fonction ${funcName}() trouvée`, 'success');
+                }
+                
+                functionsHTML += `
+                    <div class="status-item">
+                        <span class="label">${funcName}()</span>
+                        <span class="value ${exists ? 'success' : 'error'}">
+                            ${exists ? '✓ Existe' : '✗ Manquant'}
+                        </span>
+                    </div>
+                `;
+            });
+            functionsHTML += '</div>';
+
+            diagnosticHTML += createDiagnosticCard(
+                'Fonctions JavaScript',
+                functionsMissing === 0 ? 'success' : 'error',
+                functionsHTML,
+                functionsMissing === 0 ? 'success' : 'error'
+            );
+
+            // TEST 5: Événements attachés
+            log('📋 Test 5: Simulation d\'événements', 'info');
+            let eventsHTML = '<div>';
+            let eventsWorking = 0;
+
+            searchElements.forEach(elem => {
+                const element = document.getElementById(elem.id);
+                if (element) {
+                    // Simuler une recherche
+                    element.value = 'test';
+                    const event = new Event('input', { bubbles: true });
+                    element.dispatchEvent(event);
+                    
+                    // Petit délai pour permettre l'exécution
+                    setTimeout(() => {
+                        log(`✅ Événement simulé sur ${elem.id}`, 'success');
+                    }, 100);
+                    
+                    eventsWorking++;
+                    eventsHTML += `
+                        <div class="status-item">
+                            <span class="label">${elem.name}</span>
+                            <span class="value success">✓ Simulé</span>
+                        </div>
+                    `;
+                    
+                    // Nettoyer
+                    element.value = '';
+                }
+            });
+            eventsHTML += '</div>';
+
+            diagnosticHTML += createDiagnosticCard(
+                'Simulation d\'Événements',
+                'success',
+                eventsHTML,
+                'success'
+            );
+
+            // Résultat final
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            grid.innerHTML = diagnosticHTML;
+            
+            if (allPassed) {
+                log('🎉 DIAGNOSTIC RÉUSSI - Tous les composants fonctionnent !', 'success');
+            } else {
+                log('⚠️ DIAGNOSTIC ÉCHOUÉ - Des problèmes ont été détectés', 'error');
+            }
+        }
+
+        // Auto-lancer au chargement
+        window.addEventListener('load', () => {
+            log('✅ Page de diagnostic chargée', 'info');
+            log('💡 Cliquez sur "Lancer le Diagnostic Complet" pour commencer', 'info');
+        });
+    </script>
+</body>
+</html>
