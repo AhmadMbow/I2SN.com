@@ -879,6 +879,23 @@ try {
             box-sizing: border-box;
         }
         
+        /* Cartes étudiants */
+        .student-card {
+            transition: all 0.3s ease, opacity 0.2s ease, transform 0.2s ease;
+        }
+        
+        .student-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15) !important;
+            border-color: var(--primary-color) !important;
+        }
+        
+        @media (max-width: 768px) {
+            #students_grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        
         /* Impression du bulletin */
         @media print {
             body * {
@@ -964,6 +981,59 @@ try {
             </button>
 
             <script>
+// === TRI DES ÉTUDIANTS ===
+function sortStudents(critere) {
+    const grid = document.getElementById('students_grid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.student-card'));
+    let sorted;
+    sorted = cards.slice();
+    sorted.sort((a, b) => {
+        if (critere === 'nom') {
+            const an = a.querySelector('h4').textContent.trim().toLowerCase();
+            const bn = b.querySelector('h4').textContent.trim().toLowerCase();
+            return an.localeCompare(bn);
+        } else if (critere === 'filiere') {
+            const af = a.getAttribute('data-filiere') || '';
+            const bf = b.getAttribute('data-filiere') || '';
+            return af.localeCompare(bf);
+        } else if (critere === 'niveau') {
+            const av = a.getAttribute('data-niveau') || '';
+            const bv = b.getAttribute('data-niveau') || '';
+            return av.localeCompare(bv);
+        } else if (critere === 'date') {
+            // On suppose que la date d'inscription est dans le dernier <span> de la carte
+            const ad = a.querySelector('div[style*="fa-calendar"]+span, .fa-calendar+span');
+            const bd = b.querySelector('div[style*="fa-calendar"]+span, .fa-calendar+span');
+            // Fallback: utiliser l'attribut data-id (plus récent = plus grand id)
+            const aid = parseInt(a.getAttribute('data-id'));
+            const bid = parseInt(b.getAttribute('data-id'));
+            return aid - bid;
+        }
+        return 0;
+    });
+    // Réinjection dans le DOM
+    sorted.forEach(card => grid.appendChild(card));
+    // UI: highlight bouton actif
+    ['sortByNom','sortByNiveau','sortByDate'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.remove('btn-success');
+    });
+    const activeBtn = {
+        nom: 'sortByNom',
+        niveau: 'sortByNiveau',
+        date: 'sortByDate',
+    }[critere];
+    if (activeBtn) {
+        const btn = document.getElementById(activeBtn);
+        if (btn) btn.classList.add('btn-success');
+    }
+}
+
+// Tri par défaut : nom
+document.addEventListener('DOMContentLoaded', function() {
+    sortStudents('nom');
+});
             // ========================================
             // THEME TOGGLE - Chargement immédiat
             // ========================================
@@ -1164,80 +1234,135 @@ try {
 
             <!-- Section Étudiants -->
             <section id="etudiants" class="content-section">
-                <div class="section-header">
-                    <h2><i class="fas fa-user-graduate"></i> Gestion des Étudiants</h2>
-                    <button class="btn btn-primary" id="addStudentBtn" onclick="openModal('addStudentModal')">
-                        <i class="fas fa-plus"></i> Inscrire un étudiant
-                    </button>
+                <div class="section-header" style="display: flex; flex-direction: column; gap: 1rem; align-items: flex-start;">
+                    <div style="display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                        <h2 style="margin: 0;"><i class="fas fa-user-graduate"></i> Gestion des Étudiants</h2>
+                        <button class="btn btn-primary" id="addStudentBtn" onclick="openModal('addStudentModal')">
+                            <i class="fas fa-plus"></i> Inscrire un étudiant
+                        </button>
+                    </div>
+                    <!-- Barre de tri horizontal -->
+                    <div id="studentSortBar" style="display: flex; gap: 0.5rem; align-items: center; background: linear-gradient(90deg, #f8fafc 0%, #e0e7ef 100%); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; width: 100%;">
+                        <span style="font-weight: 500; color: #374151;">Trier par :</span>
+                        <button type="button" class="btn btn-light btn-sm" onclick="sortStudents('nom')" id="sortByNom">Nom</button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="sortStudents('niveau')" id="sortByNiveau">Niveau</button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="sortStudents('date')" id="sortByDate">Date d'inscription</button>
+                        <input type="text" id="searchStudent" class="form-control" placeholder="🔍 Rechercher par nom, email..." style="margin-left: auto; max-width: 300px;">
+                    </div>
+                    <!-- Barre de filtres complète -->
+                    <div id="studentFilterBar" style="display: flex; gap: 1rem; align-items: center; background: #f3f4f6; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; width: 100%; flex-wrap: wrap;">
+                        <select id="filter_student_filiere" class="form-control" style="min-width: 180px;" onchange="filterStudents()">
+                            <option value="">📚 Toutes les filières</option>
+                            <?php foreach ($filieres as $f): ?>
+                                <option value="<?= $f['id'] ?>"><?= htmlspecialchars($f['nom']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <select id="filter_student_niveau" class="form-control" style="min-width: 120px;" onchange="filterStudents()">
+                            <option value="">🎓 Tous niveaux</option>
+                            <?php foreach ($niveaux as $n): ?>
+                                <option value="<?= $n['id'] ?>"><?= htmlspecialchars($n['code']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="resetStudentFilters()" title="Réinitialiser les filtres">
+                            <i class="fas fa-redo"></i> Réinitialiser
+                        </button>
+                    </div>
+                    <div id="students_count" style="margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.875rem;">
+                        <i class="fas fa-info-circle"></i> <span id="students_count_text"><?= count($etudiants) ?> étudiant(s)</span>
+                    </div>
                 </div>
 
-                <div class="card">
-                    <!-- Barre de recherche -->
-                    <div style="margin-bottom: 1rem;">
-                        <input type="text" id="searchStudent" class="form-control" placeholder="🔍 Rechercher un étudiant par nom, email ou filière...">
+                    <!-- Grille de cartes étudiants -->
+                    <div id="students_grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+                        <?php foreach ($etudiants as $etudiant): ?>
+                            <div class="student-card" 
+                                 data-id="<?= $etudiant['id'] ?>"
+                                 data-filiere="<?= $etudiant['filiere_id'] ?? '' ?>"
+                                 data-niveau="<?= $etudiant['niveau_id'] ?? '' ?>"
+                                 data-search="<?= strtolower($etudiant['nom'] . ' ' . $etudiant['prenom'] . ' ' . $etudiant['email'] . ' ' . $etudiant['username'] . ' ' . $etudiant['filiere_nom'] . ' ' . $etudiant['niveau_code']) ?>"
+                                 style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 1px solid #e5e7eb;">
+                                
+                                <!-- En-tête de la carte -->
+                                <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1rem;">
+                                    <div style="width: 60px; height: 60px; border-radius: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.25rem; flex-shrink: 0;">
+                                        <?= strtoupper(substr($etudiant['prenom'], 0, 1) . substr($etudiant['nom'], 0, 1)) ?>
+                                    </div>
+                                    <div style="flex: 1; min-width: 0;">
+                                        <h4 style="margin: 0 0 0.25rem 0; font-size: 1.125rem; color: #1f2937; font-weight: 600;">
+                                            <?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?>
+                                        </h4>
+                                        <p style="margin: 0; color: #6b7280; font-size: 0.875rem; display: flex; align-items: center; gap: 0.25rem;">
+                                            <i class="fas fa-id-badge" style="width: 14px;"></i> ID: <?= $etudiant['id'] ?>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Informations -->
+                                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #374151;">
+                                        <i class="fas fa-envelope" style="width: 18px; color: #667eea;"></i>
+                                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><?= htmlspecialchars($etudiant['email']) ?></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #374151;">
+                                        <i class="fas fa-user" style="width: 18px; color: #667eea;"></i>
+                                        <span><?= htmlspecialchars($etudiant['username']) ?></span>
+                                    </div>
+                                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                        <span class="badge badge-primary" style="font-size: 0.8rem;">
+                                            <i class="fas fa-graduation-cap"></i> <?= htmlspecialchars($etudiant['filiere_nom']) ?>
+                                        </span>
+                                        <span class="badge badge-info" style="font-size: 0.8rem;">
+                                            <i class="fas fa-layer-group"></i> <?= htmlspecialchars($etudiant['niveau_code']) ?>
+                                        </span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #374151;">
+                                        <i class="fas fa-calendar" style="width: 18px; color: #667eea;"></i>
+                                        <span>Inscrit le <?= date('d/m/Y', strtotime($etudiant['created_at'])) ?></span>
+                                    </div>
+                                </div>
+
+                                <!-- Actions bien visibles -->
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                                    <button class="btn btn-sm btn-info" 
+                                            onclick="viewStudentDetails(<?= htmlspecialchars(json_encode($etudiant)) ?>)"
+                                            title="Voir les détails"
+                                            style="width: 100%;">
+                                        <i class="fas fa-eye"></i> Détails
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" 
+                                            onclick="editStudent(<?= htmlspecialchars(json_encode($etudiant)) ?>)"
+                                            title="Modifier"
+                                            style="width: 100%;">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" 
+                                            onclick="deleteStudent(<?= $etudiant['id'] ?>, '<?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?>')"
+                                            title="Supprimer"
+                                            style="width: 100%;">
+                                        <i class="fas fa-trash"></i> Suppr.
+                                    </button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="data-table" id="studentsTable">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Nom complet</th>
-                                    <th>Email</th>
-                                    <th>Username</th>
-                                    <th>Filière</th>
-                                    <th>Niveau</th>
-                                    <th>Date d'inscription</th>
-                                    <th style="width: 180px;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($etudiants as $etudiant): ?>
-                                    <tr>
-                                        <td><?= htmlspecialchars($etudiant['id']) ?></td>
-                                        <td>
-                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                                <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.875rem;">
-                                                    <?= strtoupper(substr($etudiant['prenom'], 0, 1) . substr($etudiant['nom'], 0, 1)) ?>
-                                                </div>
-                                                <span><?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?></span>
-                                            </div>
-                                        </td>
-                                        <td><?= htmlspecialchars($etudiant['email']) ?></td>
-                                        <td><?= htmlspecialchars($etudiant['username']) ?></td>
-                                        <td><span class="badge badge-primary"><?= htmlspecialchars($etudiant['filiere_nom']) ?></span></td>
-                                        <td><span class="badge badge-info"><?= htmlspecialchars($etudiant['niveau_code']) ?></span></td>
-                                        <td><?= date('d/m/Y', strtotime($etudiant['created_at'])) ?></td>
-                                        <td>
-                                            <div style="display: flex; gap: 0.5rem; justify-content: center;">
-                                                <button class="btn btn-sm btn-info" 
-                                                        onclick="viewStudentDetails(<?= htmlspecialchars(json_encode($etudiant)) ?>)"
-                                                        title="Voir les détails">
-                                                    <i class="fas fa-eye"></i>
-                                                </button>
-                                                <button class="btn btn-sm btn-primary" 
-                                                        onclick="editStudent(<?= htmlspecialchars(json_encode($etudiant)) ?>)"
-                                                        title="Modifier">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                                <button class="btn btn-sm btn-danger" 
-                                                        onclick="deleteStudent(<?= $etudiant['id'] ?>, '<?= htmlspecialchars($etudiant['prenom'] . ' ' . $etudiant['nom']) ?>')"
-                                                        title="Supprimer">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                                <?php if (empty($etudiants)): ?>
-                                    <tr>
-                                        <td colspan="8" style="text-align: center; color: #9ca3af; padding: 3rem;">
-                                            <i class="fas fa-user-graduate" style="font-size: 3rem; margin-bottom: 1rem; display: block; opacity: 0.3;"></i>
-                                            <p style="margin: 0; font-size: 1.125rem;">Aucun étudiant inscrit</p>
-                                            <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: #9ca3af;">Cliquez sur "Inscrire un étudiant" pour ajouter le premier étudiant</p>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
+                    <!-- Message si aucun étudiant -->
+                    <?php if (empty($etudiants)): ?>
+                        <div id="no_students" style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+                            <i class="fas fa-user-graduate" style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.3;"></i>
+                            <h3 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">Aucun étudiant inscrit</h3>
+                            <p style="margin: 0; font-size: 0.95rem;">Cliquez sur "Inscrire un étudiant" pour ajouter le premier étudiant</p>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Message "Aucun résultat" pour la recherche/filtres -->
+                    <div id="no_students_found" style="display: none; text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+                        <i class="fas fa-search" style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.3;"></i>
+                        <h3 style="margin: 0 0 0.5rem 0; color: var(--text-primary);">Aucun étudiant trouvé</h3>
+                        <p style="margin: 0; font-size: 0.95rem;">Essayez de modifier vos critères de recherche ou de filtrage</p>
+                    </div>
+                </div>
+            </section>
                             </tbody>
                         </table>
                     </div>
@@ -2421,53 +2546,111 @@ try {
         // ========================================
         // RECHERCHE ÉTUDIANTS
         // ========================================
-        function filterStudentsTable() {
-            const input = document.getElementById('searchStudent');
-            if (!input) {
-                console.error('❌ searchStudent input not found');
+        // ========================================
+        // RECHERCHE ET FILTRES ÉTUDIANTS (CARTES)
+        // ========================================
+        function filterStudents() {
+            console.log('🔍 filterStudents() appelée');
+            const searchInput = document.getElementById('searchStudent');
+            const filiereFilter = document.getElementById('filter_student_filiere');
+            const niveauFilter = document.getElementById('filter_student_niveau');
+            const cards = document.querySelectorAll('.student-card');
+            const noResults = document.getElementById('no_students_found');
+            const countText = document.getElementById('students_count_text');
+            
+            console.log('📊 État:', {
+                searchInput: !!searchInput,
+                cards: cards.length,
+                filiereFilter: !!filiereFilter,
+                niveauFilter: !!niveauFilter
+            });
+            
+            if (!searchInput || !cards.length) {
+                console.error('❌ Elements not found');
                 return;
             }
 
-            const filter = input.value.toLowerCase().trim();
-            const table = document.getElementById('studentsTable');
-            if (!table) {
-                console.error('❌ studentsTable not found');
-                return;
-            }
-
-            const tbody = table.querySelector('tbody');
-            if (!tbody) {
-                console.error('❌ studentsTable tbody not found');
-                return;
-            }
-
-            const rows = tbody.querySelectorAll('tr');
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const selectedFiliere = filiereFilter ? filiereFilter.value : '';
+            const selectedNiveau = niveauFilter ? niveauFilter.value : '';
+            
+            console.log('🔎 Recherche:', searchTerm, 'Filière:', selectedFiliere, 'Niveau:', selectedNiveau);
+            
             let visibleCount = 0;
 
-            rows.forEach(row => {
-                // Ignorer les lignes "aucun résultat"
-                if (row.querySelector('td[colspan]')) {
-                    return;
-                }
-
-                const cells = row.querySelectorAll('td');
-                let rowText = '';
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search') || '';
+                const cardFiliere = card.getAttribute('data-filiere') || '';
+                const cardNiveau = card.getAttribute('data-niveau') || '';
                 
-                // Concatener le texte de toutes les cellules sauf la dernière (actions)
-                for (let i = 0; i < cells.length - 1; i++) {
-                    rowText += (cells[i].textContent || '').toLowerCase() + ' ';
+                if (cards.length > 0 && card === cards[0]) {
+                    console.log('📝 Première carte data-search:', searchData);
+                }
+                
+                let show = true;
+                
+                // Filtre de recherche textuelle
+                if (searchTerm && !searchData.includes(searchTerm)) {
+                    show = false;
+                }
+                
+                // Filtre par filière
+                if (show && selectedFiliere && cardFiliere !== selectedFiliere) {
+                    show = false;
+                }
+                
+                // Filtre par niveau
+                if (show && selectedNiveau && cardNiveau !== selectedNiveau) {
+                    show = false;
                 }
 
-                if (rowText.includes(filter)) {
-                    row.classList.remove('search-hidden');
-                    row.style.removeProperty('display');
+                // Afficher/masquer la carte avec animation
+                if (show) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'scale(1)';
+                    }, 10);
                     visibleCount++;
                 } else {
-                    row.classList.add('search-hidden');
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 200);
                 }
             });
 
-            console.log(`🔍 Recherche étudiants: "${input.value}" - ${visibleCount} résultat(s)`);
+            // Mettre à jour le compteur
+            if (countText) {
+                countText.textContent = `${visibleCount} étudiant(s) trouvé(s)`;
+            }
+
+            // Afficher/masquer le message "Aucun résultat"
+            if (noResults) {
+                noResults.style.display = (visibleCount === 0 && cards.length > 0) ? 'block' : 'none';
+            }
+
+            console.log(`🔍 Filtrage étudiants: ${visibleCount} résultat(s)`);
+        }
+        
+        // Réinitialiser les filtres étudiants
+        function resetStudentFilters() {
+            const searchInput = document.getElementById('searchStudent');
+            const filiereFilter = document.getElementById('filter_student_filiere');
+            const niveauFilter = document.getElementById('filter_student_niveau');
+            
+            if (searchInput) searchInput.value = '';
+            if (filiereFilter) filiereFilter.value = '';
+            if (niveauFilter) niveauFilter.value = '';
+            
+            filterStudents();
+            console.log('🔄 Filtres étudiants réinitialisés');
+        }
+        
+        // Ancienne fonction pour compatibilité (redirige vers la nouvelle)
+        function filterStudentsTable() {
+            filterStudents();
         }
 
         // ========================================
@@ -2545,8 +2728,8 @@ try {
             // Recherche étudiants
             if (document.getElementById('searchStudent')) {
                 attachSearchEvents('searchStudent', function() {
-                    console.log('🔍 Recherche étudiants:', this.value);
-                    filterStudentsTable();
+                    console.log('🔍 Recherche étudiants déclenchée:', this.value);
+                    filterStudents(); // Appel direct à la fonction de filtrage des cartes
                 });
             }
             
